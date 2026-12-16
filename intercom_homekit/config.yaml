@@ -52,6 +52,7 @@ schema:
       http_port: port?
       rtsp_port: port?
       sdk_port: port?
+      aiohikvision: bool?
       reset_homekit_pairing: bool?
   talkback:
     ring_action: list(hangUp|reject|answer_hangup|none)

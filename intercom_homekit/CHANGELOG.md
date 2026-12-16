@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New, experimental doorbell option **aiohikvision** (off by default): doorbell presses and talk-back go
+  through the open source library [aiohikvision](https://github.com/webysther/aio-hikvision) instead of
+  the Hikvision SDK, on the same port. It hasn't been tried with a real press or real talk-back yet:
+  please tell us how it works on your door station.
+
 ## 0.7.1
 
 - Fixed **missed doorbell presses** (no Home app notification, no doorbell event) on door stations

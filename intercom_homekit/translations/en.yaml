@@ -43,6 +43,11 @@ configuration:
       sdk_port:
         name: SDK port
         description: Used for talk-back. Default 8000.
+      aiohikvision:
+        name: Use aiohikvision instead of the Hikvision SDK
+        description: >-
+          Hears the doorbell button and plays talk-back with the open source library aiohikvision, on the same
+          SDK port. Experimental. Default off.
       reset_homekit_pairing:
         name: Reset HomeKit pairing
         description: Forget this doorbell's pairings and create a new HomeKit accessory on next start. Turn it off again afterwards.

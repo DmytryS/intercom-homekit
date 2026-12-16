@@ -26,9 +26,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install ffmpeg (SRTP interop tests)
         run: apt-get update && apt-get install -y --no-install-recommends -o Acquire::Retries=3 ffmpeg
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install aiohikvision (tests of the option of that name)
+        run: |
+          uv venv --python 3.13 /opt/aiohikvision
+          uv pip install --python /opt/aiohikvision/bin/python -r requirements.txt
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+        env:
+          AIOHIKVISION_PYTHON: /opt/aiohikvision/bin/python
 
   addon-lint:
     name: Add-on configuration
@@ -119,6 +126,10 @@ jobs:
             console.log('HCNetSDK', [v >>> 24, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff].join('.'), process.arch);
             lib.func('int NET_DVR_Cleanup()')();
           "
+      - name: aiohikvision starts in the image
+        run: |
+          printf '' | docker run --rm -i "$IMAGE:$TAG" /opt/aiohikvision/bin/python src/drivers/hikvision/portHelper.py | tee helper.log
+          grep -q '"type": "ready"' helper.log
       - name: ffmpeg and ffprobe are there
         run: |
           docker run --rm "$IMAGE:$TAG" ffmpeg -hide_banner -version

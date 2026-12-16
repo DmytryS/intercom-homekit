@@ -43,6 +43,11 @@ configuration:
       sdk_port:
         name: Порт SDK
         description: Для голосового зв’язку. Типово 8000.
+      aiohikvision:
+        name: aiohikvision замість Hikvision SDK
+        description: >-
+          Чути кнопку дзвінка й відтворювати голос через бібліотеку з відкритим кодом aiohikvision, на тому самому
+          порту SDK. Експериментально. Типово вимкнено.
       reset_homekit_pairing:
         name: Скинути підключення до HomeKit
         description: Забути підключення цього дзвінка й створити новий аксесуар HomeKit під час наступного запуску. Потім вимкніть знову.

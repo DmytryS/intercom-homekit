@@ -1,16 +1,12 @@
-import { fork, type ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { fileURLToPath } from 'node:url';
 import { createLogger, type Logger } from '../../log.ts';
 import { ALARM_CALL_DISMISSED, ALARM_DOORBELL_RINGING, SDK_CONNECTION_LOST } from './alarm.ts';
-
-const HELPER = fileURLToPath(new URL('./sdkHelper.ts', import.meta.url));
+import { STARTING_MS, startHelper, type HelperOptions, type HelperProcess } from './helperProcess.ts';
 
 /** SDK login errors that mean wrong credentials or a locked account: retry rarely. */
 const AUTH_ERRORS = new Set([1, 153]);
 
-export interface AlarmListenerOptions {
-  sdkDir: string;
+export interface AlarmListenerOptions extends HelperOptions {
   host: string;
   port: number;
   username: string;
@@ -63,7 +59,7 @@ export class AlarmListener extends EventEmitter<AlarmListenerEvents> {
   lastError?: string;
   private readonly opts: AlarmListenerOptions;
   private readonly log: Logger;
-  private child?: ChildProcess;
+  private child?: HelperProcess;
   private nextId = 1;
   private readonly pending = new Map<number, Pending>();
   private wanted = false;
@@ -192,16 +188,9 @@ export class AlarmListener extends EventEmitter<AlarmListenerEvents> {
     }
   }
 
-  private spawn(): ChildProcess {
+  private spawn(): HelperProcess {
     if (this.child && this.child.exitCode === null && !this.child.killed) return this.child;
-    const child = fork(HELPER, [], {
-      cwd: this.opts.sdkDir,
-      serialization: 'advanced',
-      stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-      env: { ...process.env, HCNETSDK_DIR: this.opts.sdkDir },
-    });
-    child.stdout?.on('data', (d: Buffer) => this.log.debug(`sdk: ${d.toString().trim()}`));
-    child.stderr?.on('data', (d: Buffer) => this.log.debug(`sdk: ${d.toString().trim()}`));
+    const child = startHelper(this.opts, this.log);
     child.on('message', (m: HelperMessage) => this.onMessage(m));
     const gone = (reason: string) => {
       if (this.child !== child) return;
@@ -263,7 +252,7 @@ export class AlarmListener extends EventEmitter<AlarmListenerEvents> {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`SDK ${type} timed out`));
-      }, timeoutMs);
+      }, timeoutMs + (child.starting ? STARTING_MS : 0));
       this.pending.set(id, { resolve, reject, timer });
       child.send({ id, type, ...payload }, (err) => {
         if (!err || !this.pending.delete(id)) return;

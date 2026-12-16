@@ -25,6 +25,15 @@ RUN set -eu; \
     grep " lib-${BUILD_ARCH}/" /tmp/hcnetsdk.sha256 | sed "s# lib-${BUILD_ARCH}/# #" | sha256sum -c --quiet -; \
     rm /tmp/hcnetsdk.sha256
 
+# aiohikvision, for the doorbell option of that name: port 8000 without the SDK. It needs Python 3.13,
+# newer than Debian 12's, so uv brings one.
+COPY requirements.txt /tmp/requirements.txt
+RUN --mount=from=ghcr.io/astral-sh/uv:0.13.15,source=/uv,target=/usr/local/bin/uv \
+    export UV_PYTHON_INSTALL_DIR=/opt/python UV_NO_CACHE=1 \
+    && uv venv --python 3.13 /opt/aiohikvision \
+    && uv pip install --python /opt/aiohikvision/bin/python --compile-bytecode -r /tmp/requirements.txt \
+    && rm /tmp/requirements.txt
+
 ENV HCNETSDK_DIR=/opt/hcnetsdk \
     LD_LIBRARY_PATH=/opt/hcnetsdk:/opt/hcnetsdk/HCNetSDKCom \
     NODE_ENV=production
