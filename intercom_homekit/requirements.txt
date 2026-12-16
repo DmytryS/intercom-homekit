@@ -1,0 +1,36 @@
+aiohappyeyeballs==2.7.1
+    # via aiohttp
+aiohikvision==0.3.0b6
+    # via -r requirements.in
+aiohttp==3.14.5
+    # via aiohikvision
+aiosignal==1.4.0
+    # via aiohttp
+attrs==26.1.0
+    # via aiohttp
+cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+    # via cryptography
+cryptography==51.0.1
+    # via aiohikvision
+defusedxml==0.7.1
+    # via aiohikvision
+frozenlist==1.8.0
+    # via
+    #   aiohttp
+    #   aiosignal
+idna==3.22
+    # via yarl
+multidict==7.3.0
+    # via
+    #   aiohttp
+    #   yarl
+propcache==0.5.4
+    # via
+    #   aiohttp
+    #   yarl
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+    # via cffi
+yarl==1.25.1
+    # via
+    #   aiohikvision
+    #   aiohttp

@@ -180,6 +180,7 @@ actions:
 | `homekit_pin` | випадковий | Постійний код налаштування (формат `123-45-678`) |
 | `rtsp_url` | основний потік | Інше джерело відео (ретрансляція) |
 | `http_port` / `rtsp_port` / `sdk_port` | `80` / `554` / `8000` | Порти панелі (Hikvision) |
+| `aiohikvision` | `false` | Експериментально: чути натискання й відтворювати голос через [aiohikvision](https://github.com/webysther/aio-hikvision) замість Hikvision SDK (Hikvision) |
 | `reset_homekit_pairing` | `false` | Забути підключення й створити новий аксесуар під час наступного запуску (потім вимкніть) |
 
 Спільні для всіх дзвінків:

@@ -15,7 +15,7 @@ test('config: defaults, encoding of credentials in the RTSP URL, validation', ()
   assert.equal(c.username, 'admin');
   assert.equal(c.rtspUrl, 'rtsp://admin:p%40ss%3Aw%2Frd@192.168.88.21:554/Streaming/Channels/101');
   assert.equal(c.type, 'hikvision');
-  assert.deepEqual(c.driverOptions, { httpPort: 80, rtspPort: 554, sdkPort: 8000, ringAction: 'hangUp', callPollMs: 1000 });
+  assert.deepEqual(c.driverOptions, { httpPort: 80, rtspPort: 554, sdkPort: 8000, aiohikvision: false, ringAction: 'hangUp', callPollMs: 1000 });
   assert.equal(c.doors, 1);
   assert.equal(c.mdnsAdvertiser, 'ciao');
   assert.equal(parseConfig({ host: 'h', password: 'p', rtsp_url: 'rtsp://go2rtc:8554/door' }, {}).rtspUrl, 'rtsp://go2rtc:8554/door');

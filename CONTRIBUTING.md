@@ -91,6 +91,14 @@ npm install
 npm run typecheck && npm test
 ```
 
+The tests of the `aiohikvision` option need Python 3.13 and are skipped without it. With
+[uv](https://docs.astral.sh/uv/):
+
+```
+uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+AIOHIKVISION_PYTHON=$PWD/.venv/bin/python npm test
+```
+
 Scripts in `intercom_homekit/scripts/` exercise a real Hikvision door station (credentials in
 `../.env`, see `.env.example`).
 

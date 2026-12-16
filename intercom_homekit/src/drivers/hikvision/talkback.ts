@@ -1,19 +1,16 @@
-import { fork, type ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { fileURLToPath } from 'node:url';
 import type { Talkback as TalkbackChannel } from '../../intercom.ts';
 import { createLogger, type Logger } from '../../log.ts';
+import { STARTING_MS, startHelper, type HelperOptions, type HelperProcess } from './helperProcess.ts';
 import type { IsapiClient } from './isapi.ts';
 
 /** What to send to the door station when talk-back starts while it is still ringing. */
 export type RingAction = 'none' | 'hangUp' | 'reject' | 'answer_hangup';
 export const RING_ACTIONS: RingAction[] = ['none', 'hangUp', 'reject', 'answer_hangup'];
 
-const HELPER = fileURLToPath(new URL('./sdkHelper.ts', import.meta.url));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export interface TalkbackOptions {
-  sdkDir: string;
+export interface TalkbackOptions extends HelperOptions {
   host: string;
   port: number;
   username: string;
@@ -48,7 +45,7 @@ interface HelperReply {
 export class Talkback extends EventEmitter<{ active: [active: boolean] }> implements TalkbackChannel {
   private readonly opts: TalkbackOptions;
   private readonly log: Logger;
-  private child?: ChildProcess;
+  private child?: HelperProcess;
   private nextId = 1;
   private readonly pending = new Map<number, Pending>();
   private loggedIn = false;
@@ -76,16 +73,9 @@ export class Talkback extends EventEmitter<{ active: [active: boolean] }> implem
     this.emit('active', talking);
   }
 
-  private spawn(): ChildProcess {
+  private spawn(): HelperProcess {
     if (this.child && this.child.exitCode === null && !this.child.killed) return this.child;
-    const child = fork(HELPER, [], {
-      cwd: this.opts.sdkDir,
-      serialization: 'advanced',
-      stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-      env: { ...process.env, HCNETSDK_DIR: this.opts.sdkDir },
-    });
-    child.stdout?.on('data', (d: Buffer) => this.log.debug(`sdk: ${d.toString().trim()}`));
-    child.stderr?.on('data', (d: Buffer) => this.log.debug(`sdk: ${d.toString().trim()}`));
+    const child = startHelper(this.opts, this.log);
     child.on('message', (m: HelperReply) => this.onMessage(m));
     const gone = (reason: string) => {
       if (this.child !== child) return;
@@ -127,7 +117,7 @@ export class Talkback extends EventEmitter<{ active: [active: boolean] }> implem
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`SDK ${type} timed out`));
-      }, timeoutMs);
+      }, timeoutMs + (child.starting ? STARTING_MS : 0));
       this.pending.set(id, { resolve, reject, timer });
       child.send({ id, type, ...payload });
     });

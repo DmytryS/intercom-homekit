@@ -23,7 +23,7 @@ import type {
   VolumeKind,
 } from '../../intercom.ts';
 import type { Logger } from '../../log.ts';
-import { num, str, type Options } from '../../util/options.ts';
+import { bool, num, str, type Options } from '../../util/options.ts';
 import { PressFilter } from './alarm.ts';
 import { AlarmListener } from './alarmListener.ts';
 import { CallMonitor } from './callMonitor.ts';
@@ -34,6 +34,8 @@ export interface HikvisionOptions {
   httpPort: number;
   rtspPort: number;
   sdkPort: number;
+  /** Use aiohikvision on the SDK port instead of Hikvision's SDK (see helperProcess.ts). */
+  aiohikvision: boolean;
   /** `talkback.ring_action`: what to send when talk-back starts while it rings. */
   ringAction: RingAction;
   /** `system.call_poll_interval`, in ms. */
@@ -80,9 +82,10 @@ export class HikvisionIntercom extends EventEmitter<IntercomEvents> implements I
     this.configurationUrl = `http://${host}${o.httpPort === 80 ? '' : `:${o.httpPort}`}/`;
     this.isapi = new IsapiClient({ host, port: o.httpPort, username, password });
     this.monitor = sources.monitor ?? new CallMonitor(this.isapi, o.callPollMs, logger('call'));
-    this.alarm = sources.alarm ?? new AlarmListener({ sdkDir, host, port: o.sdkPort, username, password, log: this.log });
+    this.alarm = sources.alarm ?? new AlarmListener({ sdkDir, aiohikvision: o.aiohikvision, host, port: o.sdkPort, username, password, log: this.log });
     this.talkback = new Talkback({
       sdkDir,
+      aiohikvision: o.aiohikvision,
       host,
       port: o.sdkPort,
       username,
@@ -246,6 +249,7 @@ export const hikvision: Driver<HikvisionOptions> = {
       httpPort: num(entry, 'http_port', 80, 1, 65535),
       rtspPort: num(entry, 'rtsp_port', 554, 1, 65535),
       sdkPort: num(entry, 'sdk_port', 8000, 1, 65535),
+      aiohikvision: bool(entry, 'aiohikvision', false),
       ringAction,
       callPollMs: num(shared.system ?? {}, 'call_poll_interval', 1, 0.3, 10) * 1000,
     };

@@ -177,6 +177,7 @@ stays the same. A removed doorbell's identity is kept, so adding it back restore
 | `homekit_pin` | random | Fixed setup code (`123-45-678` format) |
 | `rtsp_url` | main stream | Alternative video source (restream) |
 | `http_port` / `rtsp_port` / `sdk_port` | `80` / `554` / `8000` | Door station ports (Hikvision) |
+| `aiohikvision` | `false` | Experimental: hear presses and play talk-back with [aiohikvision](https://github.com/webysther/aio-hikvision) instead of the Hikvision SDK (Hikvision) |
 | `reset_homekit_pairing` | `false` | Forget this doorbell's pairings and create a new accessory on next start (turn off again afterwards) |
 
 Shared by all doorbells:
@@ -280,6 +281,9 @@ Notes:
   (`/ISAPI/System/TwoWayAudio/channels/1/open`) with `invalidOperation`. That's why ISAPI-based
   tools (Scrypted, go2rtc's `isapi://`) can't talk to this door station. The SDK's voice
   forwarding works, so the add-on runs the vendor library in a separate helper process.
+- **Or aiohikvision.** With the `aiohikvision` option, the helper process is a Python one that speaks
+  the protocol of port 8000 itself, with none of the vendor library's files. The log then shows
+  `port 8000 login ok (… ms, aiohikvision …)`. If something doesn't work, turn the option off.
 - **Rings are polled.** The ISAPI event stream (`alertStream`) returns an empty document on this
   firmware, so event-stream-based integrations miss rings. `callStatus` stays `ring` for the
   whole ring period, so a 1 s poll never misses a press.
