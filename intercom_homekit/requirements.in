@@ -1,4 +1,4 @@
 # The Python side of the doorbell option `aiohikvision` (src/drivers/hikvision/portHelper.py).
 # Pinned: before 1.0, a new version of aiohikvision may change its API. After changing this file:
 #   uv pip compile requirements.in --python-version 3.13 --universal --no-header -o requirements.txt
-aiohikvision[sdk]==0.3.0b5
+aiohikvision[sdk]==0.3.0b6
